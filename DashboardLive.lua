@@ -3646,7 +3646,7 @@ function DashboardLive.getDashboardLiveCombine(self, dashboard)
 	local specRHM = findSpecialization(self, "spec_rhm_Combine")
 	local specXP = findSpecialization(self, "spec_xpCombine")
 
-	local c = lower(dashboard.dblCommand)
+	local c = dashboard.dblCommand
 	local s = dashboard.dblStateText or dashboard.dblState
 	
 	local returnValue
@@ -3654,7 +3654,8 @@ function DashboardLive.getDashboardLiveCombine(self, dashboard)
 	-- realistic harvesting
 	if specRHM ~= nil and c ~= nil then
 		if specRHM.isRhmCombine == true and type(c) == "string" then
-			local rhmValue = specRHM["forDBL_"..c] or specRHM["forDBL_"..lower(c)]
+			local rhmValue = specRHM["forDBL_"..c] 
+			if rhmValue == nil then rhmValue = specRHM["forDBL_"..lower(c)] end
 			dbgprint("rhmValue = "..tostring(rhmValue), 4)
 			if s ~= nil then
 				if tonumber(s) ~= nil then
@@ -3691,6 +3692,9 @@ function DashboardLive.getDashboardLiveCombine(self, dashboard)
 			end
 		end
 	end
+
+	-- combineXP and base only needs lower case command
+	c = lower(c)
 
 	-- combine XP
 	if returnValue == nil and specXP ~= nil and c ~= nil then
