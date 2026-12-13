@@ -15,7 +15,7 @@ if DashboardLive.MOD_NAME == nil then
 end
 
 source(DashboardLive.MOD_PATH.."tools/gmsDebug.lua")
-GMSDebug:init(DashboardLive.MOD_NAME, true, 2)
+GMSDebug:init(DashboardLive.MOD_NAME, true, 1)
 GMSDebug:enableConsoleCommands("dblDebug")
 
 source(DashboardLive.MOD_PATH.."events/SyncClient2Server.lua")
@@ -346,7 +346,7 @@ function DashboardLive:onRegisterDashboardValueTypes()
 	dblValueType:setAdditionalFunctions(DashboardLive.getDBLAttributesMiniMap)
 	self:registerDashboardValueType(dblValueType)
 	
-	-- combine
+	-- combine (includes realisticHarvesting)
 	dblValueType = DashboardValueType.new("dbl", "combine")
 	dblValueType:setXMLKey("vehicle.dashboard.dashboardLive")
 	dblValueType:setValue(self, DashboardLive.getDashboardLiveCombine)
@@ -493,13 +493,14 @@ function DashboardLive:onRegisterDashboardValueTypes()
 	dblValueType:setAdditionalFunctions(DashboardLive.getDBLAttributesADS)
 	self:registerDashboardValueType(dblValueType)
 
-	-- Realistic Harvesting (RHM)
+	--[[ Realistic Harvesting (RHM)
 	dblValueType = DashboardValueType.new("dbl", "rhm")
 	dblValueType:setXMLKey("vehicle.dashboard.dashboardLive")
 	dblValueType:setValue(self, DashboardLive.getDashboardLiveRHM)
 	dblValueType:setAdditionalFunctions(DashboardLive.getDBLAttributesRHM)
 	self:registerDashboardValueType(dblValueType)
-	
+	--]]
+
 	-- print
 	dblValueType = DashboardValueType.new("dbl", "print")
 	dblValueType:setXMLKey("vehicle.dashboard.dashboardLive")
@@ -2841,6 +2842,7 @@ function DashboardLive.getDBLAttributesADS(self, xmlFile, key, dashboard, compon
 end
 
 -- Realistic Harvesting (RHM)
+--[[ DEPRECATED!
 function DashboardLive.getDBLAttributesRHM(self, xmlFile, key, dashboard, components, i3dMappings, parentNode)
 	dashboard = getDBLGlobalAttributes(self, xmlFile, key, dashboard, "getDBLAttributesRHM")
 	dashboard.dblDefault = xmlFile:getValue(key .. "#default")
@@ -2857,6 +2859,7 @@ function DashboardLive.getDBLAttributesRHM(self, xmlFile, key, dashboard, compon
 
 	return true
 end
+--]]
 
 -- check returned dashboard values to avoid mismatch
 function DashboardLive:getValue(superfunc, dashboard)
@@ -4275,9 +4278,12 @@ function DashboardLive.getDashboardLiveLSA(self, dashboard)
 	return returnValue
 end
 
+-- DEPRECATED! Moved to getDashboardLiveCombine()
 function DashboardLive.getDashboardLiveCXP(self, dashboard)
 	Logging.devWarning("ValueType `dbl.combineXP` is deprecated and will be removed in the future. Please use `dbl.combine` instead.")
-	
+	return DashboardLive.getDashboardLiveCombine(self, dashboard)
+
+	--[[
 	dbgprint("getDashboardLiveCXP : dblCommand: "..tostring(dashboard.dblCommand), 4)
 	local spec = self.spec_DashboardLive
 	local specXP = findSpecialization(self, "spec_xpCombine")
@@ -4305,6 +4311,7 @@ function DashboardLive.getDashboardLiveCXP(self, dashboard)
 	end
 	dbgprint("combineXP returnValue ("..tostring(self:getFullName()).."): none (spec not found)", 4)
 	return calculate(returnValue, spec.stack, dashboard)
+	--]]
 end
 
 function DashboardLive.getDashboardLivePrint(self, dashboard)
@@ -4708,6 +4715,7 @@ function DashboardLive.getDashboardLiveADS(self, dashboard)
 	return calculate(returnValue, specDBL.stack, dashboard)
 end
 
+--[[ DEPRECATED!
 function DashboardLive.getDashboardLiveRHM(self, dashboard)
 	Logging.devWarning("ValueType `dbl.rhm` is deprecated and will be removed in the future. Please use `dbl.combine` instead.")
 
@@ -4763,6 +4771,7 @@ function DashboardLive.getDashboardLiveRHM(self, dashboard)
 	dbgprint("getDashboardLiveRHM : returnValue: "..tostring(returnValue), 2)
 	return calculate(returnValue, specDBL.stack, dashboard)
 end
+--]]
 
 function DashboardLive:onUpdate(dt)
 	local spec = self.spec_DashboardLive
