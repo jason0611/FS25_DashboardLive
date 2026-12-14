@@ -15,7 +15,7 @@ if DashboardLive.MOD_NAME == nil then
 end
 
 source(DashboardLive.MOD_PATH.."tools/gmsDebug.lua")
-GMSDebug:init(DashboardLive.MOD_NAME, true, 1)
+GMSDebug:init(DashboardLive.MOD_NAME, true, 2)
 GMSDebug:enableConsoleCommands("dblDebug")
 
 source(DashboardLive.MOD_PATH.."events/SyncClient2Server.lua")
@@ -536,6 +536,9 @@ function DashboardLive:onPostLoad(savegame)
 	
 	-- solve mod conflict with CameraZoomExtension by Ifko: detect if mod exists in the game
 	spec.CZEexists = self.spec_cameraZoomExtension ~= nil
+
+	--Check if Mod AdvancedDamageSystem exists
+	spec.modADSactive = self.spec_AdvancedDamageSystem ~= nil and self.spec_AdvancedDamageSystem.engineTemperature ~= nil
 	
 	DashboardLive.createDashboardPages(self)
 end
@@ -543,7 +546,7 @@ end
 function DashboardLive:onLoadFinished(savegame)
 	local spec = self.spec_DashboardLive
 	dbgprint("onLoadFinished : "..self:getName(), 2)
-	if savegame ~= nil then	
+	if savegame ~= nil then
 		dbgprint("onLoadFinished : loading saved data", 2)
 		local xmlFile = savegame.xmlFile
 		local key = savegame.key .."."..DashboardLive.MOD_NAME..".DashboardLive"		
@@ -558,11 +561,13 @@ function DashboardLive:onLoadFinished(savegame)
 			end
 		end
 		spec.orientation = xmlFile:getValue(key.."#orientation", spec.orientation)
-		spec.motorTemperature = xmlFile:getValue(key.."#motorTemperature", spec.motorTemperature)
-		spec.leaveTime = xmlFile:getValue(key.."#leaveTime", spec.leaveTime)
-		local mspec = self.spec_motorized
-		if mspec ~= nil then
-			mspec.motorTemperature.value = spec.motorTemperature
+		if not spec.modADSactive then
+			spec.motorTemperature = xmlFile:getValue(key.."#motorTemperature", spec.motorTemperature)
+			spec.leaveTime = xmlFile:getValue(key.."#leaveTime", spec.leaveTime)
+			local mspec = self.spec_motorized
+			if mspec ~= nil then
+				mspec.motorTemperature.value = spec.motorTemperature
+			end
 		end
 		spec.dashboardsNeedUpdate = true
 		dbgprint("onLoadFinished : Loaded data for "..self:getName(), 1)
@@ -578,9 +583,10 @@ function DashboardLive:saveToXMLFile(xmlFile, key, usedModNames)
 		end
 	end
 	xmlFile:setValue(key.."#orientation", spec.orientation)
-	xmlFile:setValue(key.."#motorTemperature", spec.motorTemperature)
-	xmlFile:setValue(key.."#leaveTime", spec.leaveTime)
-
+	if not spec.modADSactive then
+		xmlFile:setValue(key.."#motorTemperature", spec.motorTemperature)
+		xmlFile:setValue(key.."#leaveTime", spec.leaveTime)
+	end
 	dbgprint("saveToXMLFile : saving data finished", 2)
 end
 
@@ -711,7 +717,7 @@ function DashboardLive:onLeaveVehicle()
 	dbgprint("onLeaveVehicle", 2)
 	local spec = self.spec_DashboardLive
 	local mspec = self.spec_motorized
-	if mspec ~= nil then
+	if mspec ~= nil and not spec.modADSactive then
 		local leaveTime = g_currentMission.environment.dayTime
 		spec.leaveTime = leaveTime
 		dbgprint("onLeaveVehicle: leaveTime = "..tostring(spec.leaveTime), 2)
@@ -724,7 +730,7 @@ function DashboardLive:onEnterVehicle()
 	local spec = self.spec_DashboardLive
 	local mspec = self.spec_motorized
 	local coolingPerMS = 0.00001944 -- 70°C in one hour
-	if mspec ~= nil then
+	if mspec ~= nil and not spec.modADSactive then
 		local enterTime = g_currentMission.environment.dayTime
 		local leaveTime = spec.leaveTime ~= 0 and spec.leaveTime or enterTime
 		
@@ -4820,7 +4826,9 @@ function DashboardLive:onUpdateTick(dt)
 --		if self.getIsMotorStarted ~= nil and self:getIsMotorStarted() then
 
 		if mspec ~= nil then
-			spec.motorTemperature = mspec.motorTemperature.value
+			if not spec.modADSactive then	
+				spec.motorTemperature = mspec.motorTemperature.value
+			end
 			spec.fanEnabled = mspec.motorFan.enabled
 			spec.lastFuelUsage = mspec.lastFuelUsage
 			spec.lastDefUsage = mspec.lastDefUsage
@@ -4849,7 +4857,9 @@ function DashboardLive:onUpdateTick(dt)
 		-- sync motor data
 --		if self.getIsMotorStarted ~= nil and self:getIsMotorStarted() then
 		if mspec ~= nil then
-			mspec.motorTemperature.value = spec.motorTemperature
+			if not spec.modADSactive then 
+				mspec.motorTemperature.value = spec.motorTemperature
+			end
 			mspec.motorFan.enabled = spec.fanEnabled
 			mspec.lastFuelUsage = spec.lastFuelUsage
 			mspec.lastDefUsage = spec.lastDefUsage
