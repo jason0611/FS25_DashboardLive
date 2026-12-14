@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="116">
 	<author>Glowins Modschmiede</author>
-	<version>2.1.2.2</version>
-	<devStatus>BETA</devStatus>
+	<version>2.1.3.0</version>
+	<devStatus>BETA-01</devStatus>
 	<contributors>SbSh, mister_mojo_AT, AgrarPlay und LUWZ, Farming Duds</contributors>
 	<title>
 		<en>Dashboard Live</en>
@@ -146,6 +146,10 @@ V2.1.2.1
 
 V2.1.2.2
 - Fixed: The return value of “workwidth” could be negative
+
+V2.1.3.0
+- Compatibility with FS25_RealisticHarvesting
+- Consolidated commands for FS25_combineXP and FS25_RealisticHarvesting into dbl.combine.
 
 Important: Vehicles must be prepared for DashboardLive in advance in order to be able to use the functions and displays. 
 An installation guide and documentation are included, and video tutorials are also available.
@@ -293,6 +297,10 @@ V2.1.2.1
 
 V2.1.2.2
 - Behoben: Der Rückgabewert von „workwidth“ konnte negativ sein
+
+V2.1.3.0
+- Kompatibilität mit FS25_RealisticHarvesting
+- Zusammenführung der Befehle für FS25_combineXP und FS25_RealisticHarvesting unter dbl.combine.
 
 Wichtig: Fahrzeuge müssen vorab für DashboardLive vorbereitet werden, um die Funktionen und Anzeigen nutzen zu können.
 Eine Einbauhilfe und Dokumentation sind enthalten, außerdem sind Video-Tutorials verfügbar.
