@@ -536,12 +536,18 @@ function DashboardLive:onPostLoad(savegame)
 	
 	-- solve mod conflict with CameraZoomExtension by Ifko: detect if mod exists in the game
 	spec.CZEexists = self.spec_cameraZoomExtension ~= nil
-
-	--Check if Mod AdvancedDamageSystem exists
-	spec.modADSactive = self.spec_AdvancedDamageSystem ~= nil and self.spec_AdvancedDamageSystem.engineTemperature ~= nil
-	
-	DashboardLive.createDashboardPages(self)
 end
+
+--Check if Mod AdvancedDamageSystem exists and is active
+local function adsManagesEngineTemperature(vehicle)
+    -- Upcoming ADS versions
+    if vehicle.getIsADSEngineTemperatureManaged ~= nil then
+        return vehicle:getIsADSEngineTemperatureManaged()
+    end
+
+    -- Fallback for older ADS versions
+    return vehicle.getIsADSExcluded ~= nil and not vehicle:getIsADSExcluded()
+end	
 
 function DashboardLive:onLoadFinished(savegame)
 	local spec = self.spec_DashboardLive
@@ -561,7 +567,7 @@ function DashboardLive:onLoadFinished(savegame)
 			end
 		end
 		spec.orientation = xmlFile:getValue(key.."#orientation", spec.orientation)
-		if not spec.modADSactive then
+		if not adsManagesEngineTemperature(self) then
 			spec.motorTemperature = xmlFile:getValue(key.."#motorTemperature", spec.motorTemperature)
 			spec.leaveTime = xmlFile:getValue(key.."#leaveTime", spec.leaveTime)
 			local mspec = self.spec_motorized
@@ -583,7 +589,7 @@ function DashboardLive:saveToXMLFile(xmlFile, key, usedModNames)
 		end
 	end
 	xmlFile:setValue(key.."#orientation", spec.orientation)
-	if not spec.modADSactive then
+	if not adsManagesEngineTemperature(self) then
 		xmlFile:setValue(key.."#motorTemperature", spec.motorTemperature)
 		xmlFile:setValue(key.."#leaveTime", spec.leaveTime)
 	end
@@ -4802,6 +4808,7 @@ function DashboardLive:onUpdateTick(dt)
 	local specDis = self.spec_dischargeable
 	local dspec = self.spec_dashboard
 	local mspec = self.spec_motorized
+	local adsActive = adsManagesEngineTemperature(self)
 	local syncAllowed = false
 	
 	spec.syncTimer = spec.syncTimer + dt
@@ -4826,7 +4833,7 @@ function DashboardLive:onUpdateTick(dt)
 --		if self.getIsMotorStarted ~= nil and self:getIsMotorStarted() then
 
 		if mspec ~= nil then
-			if not spec.modADSactive then	
+			if not adsActive then	
 				spec.motorTemperature = mspec.motorTemperature.value
 			end
 			spec.fanEnabled = mspec.motorFan.enabled
@@ -4834,7 +4841,7 @@ function DashboardLive:onUpdateTick(dt)
 			spec.lastDefUsage = mspec.lastDefUsage
 			spec.lastAirUsage = mspec.lastAirUsage
 			
-			if spec.motorTemperature ~= mspec.motorTemperature.valueSend then
+			if not adsActive and spec.motorTemperature ~= mspec.motorTemperature.valueSend then
 				spec.needsSyncServerToClient = true
 			end
 			
@@ -4857,7 +4864,7 @@ function DashboardLive:onUpdateTick(dt)
 		-- sync motor data
 --		if self.getIsMotorStarted ~= nil and self:getIsMotorStarted() then
 		if mspec ~= nil then
-			if not spec.modADSactive then 
+			if not adsActive then 
 				mspec.motorTemperature.value = spec.motorTemperature
 			end
 			mspec.motorFan.enabled = spec.fanEnabled
