@@ -725,7 +725,7 @@ function DashboardLive:onLeaveVehicle()
 	dbgprint("onLeaveVehicle", 2)
 	local spec = self.spec_DashboardLive
 	local mspec = self.spec_motorized
-	if mspec ~= nil and not spec.modADSactive then
+	if mspec ~= nil and not adsManagesEngineTemperature(self) then
 		local leaveTime = g_currentMission.environment.dayTime
 		spec.leaveTime = leaveTime
 		dbgprint("onLeaveVehicle: leaveTime = "..tostring(spec.leaveTime), 2)
@@ -738,7 +738,7 @@ function DashboardLive:onEnterVehicle()
 	local spec = self.spec_DashboardLive
 	local mspec = self.spec_motorized
 	local coolingPerMS = 0.00001944 -- 70°C in one hour
-	if mspec ~= nil and not spec.modADSactive then
+	if mspec ~= nil and not adsManagesEngineTemperature(self) then
 		local enterTime = g_currentMission.environment.dayTime
 		local leaveTime = spec.leaveTime ~= 0 and spec.leaveTime or enterTime
 		
