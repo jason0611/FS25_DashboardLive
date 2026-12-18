@@ -536,6 +536,8 @@ function DashboardLive:onPostLoad(savegame)
 	
 	-- solve mod conflict with CameraZoomExtension by Ifko: detect if mod exists in the game
 	spec.CZEexists = self.spec_cameraZoomExtension ~= nil
+
+	DashboardLive.createDashboardPages(self)
 end
 
 --Check if Mod AdvancedDamageSystem exists and is active
