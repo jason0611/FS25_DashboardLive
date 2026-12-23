@@ -3852,7 +3852,7 @@ function DashboardLive.getDashboardLiveRDA(self, dashboard)
 end
 
 function DashboardLive.getDashboardLiveVCA(self, dashboard)
-	dbgprint("getDashboardLiveVCA : dblCommand: "..tostring(dashboard.dblCommand), 2)
+	dbgprint("getDashboardLiveVCA : dblCommand: "..tostring(dashboard.dblCommand), 4)
 	
 	local returnValue = false
 	local spec = self.spec_DashboardLive
@@ -3862,7 +3862,7 @@ function DashboardLive.getDashboardLiveVCA(self, dashboard)
 		
 		-- VCA: VehicleControlAddon
 		if spec.modVCAFound then
-			dbgprint("getDashboardLiveVCA : Entering VCA section", 2)
+			dbgprint("getDashboardLiveVCA : Entering VCA section", 4)
 			local specVCA = self.spec_vca
 			local vcaResult
 			if c == "park" then
@@ -3893,12 +3893,12 @@ function DashboardLive.getDashboardLiveVCA(self, dashboard)
 			elseif vcaResult ~= nil then
 				returnValue = vcaResult
 			end
-			dbgprint("getDashboardLiveVCA : VCA sectionresult: "..tostring(returnValue), 2)
+			dbgprint("getDashboardLiveVCA : VCA sectionresult: "..tostring(returnValue), 4)
 		end
 		
 		-- EV: EnhancedVehicle
 		if spec.modEVFound then
-			dbgprint("getDashboardLiveVCA : Entering EV section", 2)
+			dbgprint("getDashboardLiveVCA : Entering EV section", 4)
 			local evResult
 			if c == "park" then
 				evResult = self.vData.is[13]
@@ -3918,12 +3918,12 @@ function DashboardLive.getDashboardLiveVCA(self, dashboard)
 			elseif evResult ~= nil then
 				returnValue = evResult
 			end
-			dbgprint("getDashboardLiveVCA : EV sectionresult: "..tostring(returnValue), 2)
+			dbgprint("getDashboardLiveVCA : EV sectionresult: "..tostring(returnValue), 4)
 		end
 
 		-- MVC: MoreVehicleControls 
 		if spec.modMVCFound then
-			dbgprint("getDashboardLiveVCA : Entering MVC section", 2)
+			dbgprint("getDashboardLiveVCA : Entering MVC section", 4)
 			local mvcSpec = self.spec_moreVehicleControls
 			local mvcDiffSpec = self.spec_mvcDifferentials
 			local mvcResult
@@ -3947,12 +3947,12 @@ function DashboardLive.getDashboardLiveVCA(self, dashboard)
 			elseif mvcResult ~= nil then
 				returnValue = mvcResult
 			end
-			dbgprint("getDashboardLiveVCA : MVC sectionresult: "..tostring(returnValue), 2)
+			dbgprint("getDashboardLiveVCA : MVC sectionresult: "..tostring(returnValue), 4)
 		end
 
 		-- DC: DriveControl
 		if spec.modDCFound then
-			dbgprint("getDashboardLiveVCA : Entering DC section", 2)
+			dbgprint("getDashboardLiveVCA : Entering DC section", 4)
 			local dcSpec = self.spec_driveControl
 			local dcResult
 			if c == "park" then
@@ -3977,7 +3977,7 @@ function DashboardLive.getDashboardLiveVCA(self, dashboard)
 			elseif dcResult ~= nil then
 				returnValue = dcResult
 			end
-			dbgprint("getDashboardLiveVCA : DC sectionresult: "..tostring(returnValue), 2)
+			dbgprint("getDashboardLiveVCA : DC sectionresult: "..tostring(returnValue), 4)
 		end
 
 		if c == "slip" then
