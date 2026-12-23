@@ -15,7 +15,7 @@ if DashboardLive.MOD_NAME == nil then
 end
 
 source(DashboardLive.MOD_PATH.."tools/gmsDebug.lua")
-GMSDebug:init(DashboardLive.MOD_NAME, true, 1)
+GMSDebug:init(DashboardLive.MOD_NAME, true, 2)
 GMSDebug:enableConsoleCommands("dblDebug")
 
 source(DashboardLive.MOD_PATH.."events/SyncClient2Server.lua")
@@ -526,7 +526,7 @@ function DashboardLive:onPostLoad(savegame)
 	spec.modSpeedControlFound = self.speedControl ~= nil 
 	
 	-- Check if Mod moreVehicleControls exists
-	spec.modMVCFound = self.spec_moreVehicleControls ~= nil
+	spec.modMVCFound = self.spec_moreVehicleControls ~= nil and self.spec_mvcDifferentials ~= nil
 
 	-- Check if Mod DriveControl exists
 	spec.modDCFound = self.spec_driveControl ~= nil
@@ -3090,7 +3090,7 @@ local function calculate(returnValue, stack, dashboard)
 		stack[tostring(dashboard.dblStackTarget)] = returnValue
 	end
 	
-	dbgprint("checkCondition: resulting returnValue = "..tostring(returnValue), 4)
+	dbgprint("calculate: resulting returnValue = "..tostring(returnValue), 4)
 	return returnValue
 end
 
@@ -3852,7 +3852,7 @@ function DashboardLive.getDashboardLiveRDA(self, dashboard)
 end
 
 function DashboardLive.getDashboardLiveVCA(self, dashboard)
-	dbgprint("getDashboardLiveVCA : dblCommand: "..tostring(dashboard.dblCommand), 4)
+	dbgprint("getDashboardLiveVCA : dblCommand: "..tostring(dashboard.dblCommand), 2)
 	
 	local returnValue = false
 	local spec = self.spec_DashboardLive
@@ -3861,10 +3861,10 @@ function DashboardLive.getDashboardLiveVCA(self, dashboard)
 		local c = lower(dashboard.dblCommand)
 		
 		-- VCA: VehicleControlAddon
-		if modVCAFound then
-			dbgprint("getDashboardLiveVCA : Entering VCA section", 4)
+		if spec.modVCAFound then
+			dbgprint("getDashboardLiveVCA : Entering VCA section", 2)
 			local specVCA = self.spec_vca
-			local vcaResult = false
+			local vcaResult
 			if c == "park" then
 				vcaResult = self:vcaGetState("handbrake")
 			elseif c == "diff_front" then
@@ -3888,13 +3888,18 @@ function DashboardLive.getDashboardLiveVCA(self, dashboard)
 			elseif c == "speed3" then
 				vcaResult = self:vcaGetState("ccSpeed3")
 			end
-			returnValue = returnValue or vcaResult
+			if type(vcaResult) == "boolean" then
+				returnValue = returnValue or vcaResult
+			elseif vcaResult ~= nil then
+				returnValue = vcaResult
+			end
+			dbgprint("getDashboardLiveVCA : VCA sectionresult: "..tostring(returnValue), 2)
 		end
 		
 		-- EV: EnhancedVehicle
-		if modEVFound then
-			dbgprint("getDashboardLiveVCA : Entering EV section", 4)
-			local evResult = false
+		if spec.modEVFound then
+			dbgprint("getDashboardLiveVCA : Entering EV section", 2)
+			local evResult
 			if c == "park" then
 				evResult = self.vData.is[13]
 			elseif c == "diff_front" then
@@ -3908,37 +3913,48 @@ function DashboardLive.getDashboardLiveVCA(self, dashboard)
 			elseif c == "ksvalue" then
 				evResult = 0
 			end
-			returnValue = returnValue or evResult
+			if type(evResult) == "boolean" then
+				returnValue = returnValue or evResult
+			elseif evResult ~= nil then
+				returnValue = evResult
+			end
+			dbgprint("getDashboardLiveVCA : EV sectionresult: "..tostring(returnValue), 2)
 		end
 
 		-- MVC: MoreVehicleControls 
-		if modMVCFound then
-			dbgprint("getDashboardLiveVCA : Entering MVC section", 4)
-			local mvcSpec = self.spec_mvcDifferentials
-			local mvcResult = false
+		if spec.modMVCFound then
+			dbgprint("getDashboardLiveVCA : Entering MVC section", 2)
+			local mvcSpec = self.spec_moreVehicleControls
+			local mvcDiffSpec = self.spec_mvcDifferentials
+			local mvcResult
 			if c == "park" then
 				mvcResult = mvcSpec.handbrake
 			elseif c == "diff_front" then
-				mvcResult = mvcSpec.frontDiff
+				mvcResult = mvcDiffSpec.frontDiff
 			elseif c == "diff_back" then
-				mvcResult = mvcSpec.rearDiff
+				mvcResult = mvcDiffSpec.rearDiff
 			elseif c == "diff" then
-				mvcResult = mvcSpec.frontDiff or mvcSpec.rearDiff
+				mvcResult = mvcDiffSpec.frontDiff or mvcDiffSpec.rearDiff
 			elseif c == "diff_awd" then
-				mvcResult = mvcSpec.driveMode == 1
+				mvcResult = mvcDiffSpec.driveMode == 1
 			elseif c == "ks" then
 				mvcResult = mvcSpec.keepSpeedActive or false
 			elseif c == "ksvalue" then
 				mvcResult = 0
 			end
-			returnValue = returnValue or mvcResult
+			if type(mvcResult) == "boolean" then
+				returnValue = returnValue or mvcResult
+			elseif mvcResult ~= nil then
+				returnValue = mvcResult
+			end
+			dbgprint("getDashboardLiveVCA : MVC sectionresult: "..tostring(returnValue), 2)
 		end
 
 		-- DC: DriveControl
-		if modDCFound then
-			dbgprint("getDashboardLiveVCA : Entering DC section", 4)
+		if spec.modDCFound then
+			dbgprint("getDashboardLiveVCA : Entering DC section", 2)
 			local dcSpec = self.spec_driveControl
-			local dcResult = false
+			local dcResult
 			if c == "park" then
 				dcResult = self:getDriveControlState(FS25_DriveControl.DriveControl.STATE_PARKING_BRAKE)
 			elseif c == "diff_front" then
@@ -3956,12 +3972,21 @@ function DashboardLive.getDashboardLiveVCA(self, dashboard)
 			elseif c == "ksvalue" then
 				dcResult = dcSpec.keepSpeedTargetSent or 0
 			end
-			returnValue = returnValue or dcResult
+			if type(dcResult) == "boolean" then
+				returnValue = returnValue or dcResult
+			elseif dcResult ~= nil then
+				returnValue = dcResult
+			end
+			dbgprint("getDashboardLiveVCA : DC sectionresult: "..tostring(returnValue), 2)
 		end
 
 		if c == "slip" then
 			local slip = self.spec_wheels ~= nil and self.spec_wheels.SlipSmoothed ~= nil and self.spec_wheels.SlipSmoothed or 0
-			if type(returnValue) == "number" then returnValue = math.max(returnValue, slip) end
+			if type(returnValue) == "number" then 
+				returnValue = math.max(returnValue, slip) 
+			else 
+				returnValue = slip
+			end
 		end
 	end
 
