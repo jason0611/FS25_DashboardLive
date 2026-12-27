@@ -530,6 +530,9 @@ function DashboardLive:onPostLoad(savegame)
 
 	-- Check if Mod DriveControl exists
 	spec.modDCFound = self.spec_driveControl ~= nil
+
+	-- Check if Mod FD_DriveTrain exists
+	spec.modDTFound = self["spec_FS25_FD_Drivetrain.fdDrivetrain"] ~= nil
 	
 	--Check if Mod HeadlandManagement exists
 	spec.modHLMFound = self.spec_HeadlandManagement ~= nil
@@ -3978,6 +3981,30 @@ function DashboardLive.getDashboardLiveVCA(self, dashboard)
 				returnValue = dcResult
 			end
 			dbgprint("getDashboardLiveVCA : DC sectionresult: "..tostring(returnValue), 4)
+		end
+
+		-- DT: Drivetrain
+		if spec.modDTFound then
+			dbgprint("getDashboardLiveVCA : Entering DT section", 4)
+			local dtSpec = self["spec_FS25_FD_Drivetrain.fdDrivetrain"]
+			local dtResult
+			if c == "park" then
+				dtResult = dtSpec.fdVehicleParkBrakeState
+			elseif c == "diff_front" then
+				dtResult = dtSpec.frontLock
+			elseif c == "diff_back" then
+				dtResult = dtSpec.rearLock
+			elseif c == "diff" then
+				dtResult = dtSpec.frontLock or dtSpec.rearLock
+			elseif c == "diff_awd" then
+				dtResult = dtSpec.awd
+			end
+			if type(dtResult) == "boolean" then
+				returnValue = returnValue or dtResult
+			elseif dtResult ~= nil then
+				returnValue = dtResult
+			end
+			dbgprint("getDashboardLiveVCA : DT sectionresult: "..tostring(returnValue), 4)
 		end
 
 		if c == "slip" then
